@@ -37,22 +37,48 @@ If *Publish production build* fails with a permission error: go to **Settings �
 → Workflow permissions**, choose **Read and write permissions**, save, then click **Re-run jobs**
 on the failed run.
 
-### 2. Create a read-only access token (GitHub)
+### 2. Let cPanel read the repository
 
-The repository is private, so cPanel needs a password-like token to download it.
+cPanel can't use a password or token in the clone URL, so choose one of these:
 
-1. On GitHub, click your profile picture and go to **Settings → Developer settings → Personal access tokens
-   → Fine-grained tokens → Generate new token**.
-2. Fill in:
-   - **Token name:** `cPanel zarincreative`
-   - **Expiration:** the longest option offered. Write down the date (see *When the token expires* below).
-   - **Resource owner:** `chanitech`
-   - **Repository access:** *Only select repositories* → `chanitech/zerincreative`
-   - **Permissions → Repository permissions → Contents:** *Read-only*
-3. Click **Generate token** and copy it (it starts with `github_pat_`). GitHub shows it only once.
+#### Option A: make the repository public (easiest)
 
-The token can only *read* this one repository. It will be stored in `zarincreative/.git/config`
-on your server, which isn't reachable from the web.
+On GitHub, go to **Settings → General**, scroll to **Danger Zone**, click **Change visibility** and choose
+**Public**. Your passwords are never in Git; they live only in `.env` on the server. Anyone could see the
+code and images, but those are already visible on the website.
+
+Your clone URL for step 6 is: `https://github.com/chanitech/zerincreative.git`
+
+#### Option B: keep it private, with a deploy key
+
+This needs **SSH Access** in cPanel (under *Security*). You only use its key manager, not Terminal.
+
+1. **Create a key (cPanel).** Open **SSH Access → Manage SSH Keys → Generate a New Key**.
+   - Key Name: leave it as **`id_rsa`**
+   - Key Password: leave **empty**, and confirm when cPanel asks whether you want to continue without one
+   - Key Type: **RSA**, Key Size: **4096**
+
+   Click **Generate Key**.
+2. **Copy the public key (cPanel).** Go back to **Manage SSH Keys**. Under **Public Keys**, click
+   **View/Download** next to `id_rsa.pub` and copy the text (it starts with `ssh-rsa`).
+3. **Add it to GitHub.** In the repository, go to **Settings → Deploy keys → Add deploy key**.
+   - Title: `cPanel server`
+   - Key: paste the text
+   - Leave **Allow write access** unticked
+
+   Click **Add key**.
+4. **Tell the server it can trust GitHub (cPanel File Manager).**
+   1. In your browser, open GitHub's page
+      [GitHub's SSH key fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
+      Copy the three lines that start with `github.com` (under "add the following ssh key entries to your
+      ~/.ssh/known_hosts file").
+   2. In **File Manager**, click **Settings**, tick **Show Hidden Files** and save.
+   3. Open the **`.ssh`** folder in your home folder. Click **+ File**, name it **`known_hosts`**, then
+      right-click it, choose **Edit**, paste the three lines and save.
+
+Your clone URL for step 6 is: `git@github.com:chanitech/zerincreative.git`
+
+If your cPanel has no **SSH Access** page, use option A or ask your host to enable it.
 
 ### 3. Set the PHP version (cPanel)
 
@@ -82,7 +108,7 @@ cPanel downloads a repository's *default* branch, so make `production` the defau
    | Field | Value |
    | --- | --- |
    | Clone a Repository | On |
-   | Clone URL | `https://chanitech:TOKEN@github.com/chanitech/zerincreative.git`, with `TOKEN` replaced by the token from step 2 |
+   | Clone URL | The URL from step 2: `https://github.com/chanitech/zerincreative.git` (option A) or `git@github.com:chanitech/zerincreative.git` (option B) |
    | Repository Path | `zarincreative`, which becomes `/home/USERNAME/zarincreative`. **Not** inside `public_html`. |
    | Repository Name | `Zarin Creative` |
 
@@ -156,20 +182,15 @@ database, so set `'is_published' => false` to hide a project instead.
 
 **Contact-form enquiries** are stored in the `inquiries` table. You can browse it in **phpMyAdmin**.
 
-## When the token expires
-
-Create a new token (step 2). Then in File Manager (with hidden files shown), open
-`zarincreative/.git/config`, choose **Edit**, and in the line
-`url = https://chanitech:…@github.com/chanitech/zerincreative.git`
-replace the old token with the new one. Save.
-
 ---
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| cPanel rejects the Clone URL with the token | Either make the repository public (GitHub **Settings → General → Danger Zone → Change visibility**) and clone `https://github.com/chanitech/zerincreative.git` instead; your passwords are never in Git, only in `.env` on the server. Or ask your host to enable SSH access. |
+| Cloning fails with "Permission denied (publickey)" (option B) | The deploy key isn't set up. Check that `id_rsa` has no password and that its public key is listed under the repository's **Deploy keys** (step 2). |
+| Cloning fails with "Host key verification failed" (option B) | `.ssh/known_hosts` is missing or incomplete. Repeat step 2, part 4, and paste all three `github.com` lines. |
+| Cloning fails with "Repository not found" | The repository is private and you used the `https://` URL. Use option B's URL, or make it public (option A). |
 | **Deploy HEAD Commit** is greyed out or says the working tree isn't clean | A file inside `zarincreative` was changed on the server. Undo that change, or ask me which file is involved. |
 | Deploy seems to do nothing and `deploy.log` doesn't appear | Check cPanel's own log in File Manager: `.cpanel/logs/` in your home folder (the newest `…git_deploy…` file). If deployments can't run on your plan, use a one-off cron job instead: **Cron Jobs → Add New Cron Job**, *Once Per Five Minutes*, command `/bin/bash /home/USERNAME/zarincreative/deploy.sh >/dev/null 2>&1`. When `deploy.log` shows "Deployment finished.", **delete** the cron job. |
 | `deploy.log` says "PHP 8.3 or newer was not found" | Ask your host to install PHP 8.3 for your account. |
