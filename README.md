@@ -100,12 +100,18 @@ vite.config.js            Brand fonts (DM Sans, Montserrat, Source Serif 4, Corm
 
 ## Deployment
 
+Step-by-step instructions for cPanel hosting with Git™ Version Control are in
+**[DEPLOYMENT.md](DEPLOYMENT.md)**. In short, on the server:
+
 ```bash
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-php artisan migrate --force && php artisan db:seed --force
-php artisan optimize
+cp .env.production.example .env   # then fill in the CHANGE_ME values
+bash deploy.sh                    # dependencies, migrations, content, caches
 ```
 
-Point the web server's document root to `public/`. For production you can switch from SQLite to
-MySQL or PostgreSQL by changing the `DB_*` settings in `.env`.
+Point the domain's document root at `public/`. `deploy.sh` is safe to re-run after every update.
+
+### Built assets are committed
+
+`public/build` (compiled CSS, JavaScript and self-hosted fonts) is committed to the repository,
+so servers without Node.js can run the site. **After changing styles, scripts or Blade
+templates, run `npm run build` and commit the updated `public/build` folder.**
