@@ -1,46 +1,65 @@
-# Deploying to cPanel with Git™ Version Control
+# Deploying to cPanel with Git™ Version Control (no Terminal needed)
 
-This guide puts the Zarin Creative website live on cPanel shared hosting, using
-cPanel's **Git™ Version Control** to pull the code straight from GitHub.
+This guide puts the Zarin Creative website live on cPanel shared hosting. Everything is
+done in your web browser: GitHub, cPanel's **Git™ Version Control** and **File Manager**.
+You don't need Terminal or SSH.
 
-**How it works:** cPanel clones the GitHub repository into a folder *outside*
-`public_html`. Your domain points at that folder's `public/` subfolder, so only the
-public files are reachable from the web. After each update, `deploy.sh` installs
-dependencies, updates the database and refreshes caches. The CSS, JavaScript and
-fonts are already built and committed (`public/build`), so the server doesn't need
-Node.js.
+## How it works
+
+- **`main`** holds the source code. Each time something is merged into `main`, GitHub
+  runs the tests and publishes a **ready-to-run copy** to the **`production`** branch.
+  That copy already includes the PHP packages and the built CSS, JavaScript and fonts,
+  so your server needs neither Composer nor Node.js.
+- cPanel downloads the `production` branch into a folder outside `public_html`.
+- cPanel's **Deploy HEAD Commit** button runs `deploy.sh` (through `.cpanel.yml`). It
+  sets up the database, the content, the caches and, for a main domain, links
+  `public_html` to the site.
 
 Throughout this guide, replace:
 
 - `USERNAME` with your cPanel username (shown in cPanel's right-hand sidebar)
 - `yourdomain.com` with your domain
 
-## What your hosting needs
-
-- PHP **8.3 or newer**, plus MySQL
-- **Terminal** (or SSH access) in cPanel. If you can't find *Advanced → Terminal*, ask your host to enable shell access.
-- **Git™ Version Control** (under *Files*)
-- Composer. Most cPanel servers have it; step 8 explains what to do if yours doesn't.
+**Your hosting needs:** PHP **8.3 or newer**, MySQL, and **Git™ Version Control** (under *Files* in cPanel).
 
 ---
 
 ## One-time setup
 
-### 1. Get the code onto `main` on GitHub
+### 1. Merge the website into `main` (GitHub)
 
-1. Open the pull request [chanitech/zerincreative#1](https://github.com/chanitech/zerincreative/pull/1), click **Ready for review**, then **Merge pull request**.
-2. In the repository, go to **Settings → General → Default branch** and switch it to `main`.
+1. Open [chanitech/zerincreative#1](https://github.com/chanitech/zerincreative/pull/1), click **Ready for review**, then **Merge pull request**.
+2. Open the **Actions** tab and wait for the **Tests** run on `main` to finish. Both jobs, *tests* and
+   *Publish production build*, should get a green tick. This takes about 3 minutes.
+3. The branch menu on the repository's main page now lists **`production`**.
 
-### 2. Set the PHP version
+If *Publish production build* fails with a permission error: go to **Settings → Actions → General
+→ Workflow permissions**, choose **Read and write permissions**, save, then click **Re-run jobs**
+on the failed run.
 
-In cPanel, open **MultiPHP Manager** (on CloudLinux servers it's called **Select PHP Version**).
-Select your domain and choose **PHP 8.3** or newer.
+### 2. Create a read-only access token (GitHub)
 
-If your host shows a list of PHP extensions, make sure these are ticked:
-`pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `dom`, `ctype`, `fileinfo`, `curl`.
-They are usually on by default.
+The repository is private, so cPanel needs a password-like token to download it.
 
-### 3. Create the database
+1. On GitHub, click your profile picture and go to **Settings → Developer settings → Personal access tokens
+   → Fine-grained tokens → Generate new token**.
+2. Fill in:
+   - **Token name:** `cPanel zarincreative`
+   - **Expiration:** the longest option offered. Write down the date (see *When the token expires* below).
+   - **Resource owner:** `chanitech`
+   - **Repository access:** *Only select repositories* → `chanitech/zerincreative`
+   - **Permissions → Repository permissions → Contents:** *Read-only*
+3. Click **Generate token** and copy it (it starts with `github_pat_`). GitHub shows it only once.
+
+The token can only *read* this one repository. It will be stored in `zarincreative/.git/config`
+on your server, which isn't reachable from the web.
+
+### 3. Set the PHP version (cPanel)
+
+Open **MultiPHP Manager** (on CloudLinux servers: **Select PHP Version**), select your domain and
+choose **PHP 8.3** or newer.
+
+### 4. Create the database (cPanel)
 
 Open **MySQL® Database Wizard**:
 
@@ -48,114 +67,65 @@ Open **MySQL® Database Wizard**:
 2. Username: `zarin` (saved as `USERNAME_zarin`), with a strong password. Write the password down.
 3. Tick **ALL PRIVILEGES** and finish.
 
-### 4. Create the email account for the contact form
+### 5. Create the email account for the contact form (cPanel)
 
 Open **Email Accounts → Create** and create e.g. `hello@yourdomain.com`.
 Click **Connect Devices** next to it and note the *outgoing server* (usually `mail.yourdomain.com`, port `465`).
 
-### 5. Give cPanel read access to the private GitHub repository
+### 6. Download the `production` branch into cPanel
 
-The repository is private, so the server needs an SSH **deploy key**.
+cPanel downloads a repository's *default* branch, so make `production` the default for this one step.
 
-Open **Terminal** in cPanel and run:
+1. **GitHub:** go to **Settings → General → Default branch**, click the ⇄ button and choose `production`.
+2. **cPanel:** open **Files → Git™ Version Control → Create** and fill in:
 
-```bash
-ls ~/.ssh/id_ed25519.pub 2>/dev/null || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -C "cpanel-zarincreative"
-```
+   | Field | Value |
+   | --- | --- |
+   | Clone a Repository | On |
+   | Clone URL | `https://chanitech:TOKEN@github.com/chanitech/zerincreative.git`, with `TOKEN` replaced by the token from step 2 |
+   | Repository Path | `zarincreative`, which becomes `/home/USERNAME/zarincreative`. **Not** inside `public_html`. |
+   | Repository Name | `Zarin Creative` |
 
-```bash
-cat ~/.ssh/id_ed25519.pub
-```
+   Click **Create** and wait until it finishes.
+3. **GitHub:** switch the default branch back to **`main`**.
+4. **cPanel:** click **Manage** next to the repository and check that **Checked-Out Branch** says `production`.
 
-Copy the line that starts with `ssh-ed25519`. Then on GitHub:
+### 7. Create the settings file (cPanel)
 
-1. In the repository, open **Settings → Deploy keys → Add deploy key**.
-2. Title: `cPanel server`. Key: paste the line. Leave **Allow write access** unticked.
-3. Click **Add key**.
+1. In **Git™ Version Control → Manage**, open the **Pull or Deploy** tab and click **Deploy HEAD Commit**.
+   This first run creates the settings file `.env` and then stops on purpose.
+2. Open **File Manager**. Click **Settings** (top right), tick **Show Hidden Files** and save.
+3. Go to `zarincreative`, right-click **`.env`** and choose **Edit**. Replace every `CHANGE_ME`:
+   - `APP_URL`: `https://yourdomain.com`
+   - `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`: from step 4
+   - `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`: from step 5
+   - `ZARIN_EMAIL`, plus optionally `ZARIN_PHONE`, `ZARIN_WHATSAPP`, `ZARIN_LOCATION` and the social
+     links. These are shown on the website; leave a value empty to hide it.
+   - `DEPLOY_LINK_PUBLIC_HTML`: see step 8.
 
-Back in Terminal, connect once so the server trusts GitHub:
+   Leave `APP_KEY` empty; it's filled in automatically. Click **Save Changes**.
 
-```bash
-ssh -T git@github.com
-```
+### 8. Point your domain at the site
 
-Type `yes` when asked. You should see
-*"Hi chanitech/zerincreative! You've successfully authenticated…"*.
+- **If the site is your main domain** (the one that uses `public_html`): in `.env`, set
+  `DEPLOY_LINK_PUBLIC_HTML=true`. The next deployment moves your current `public_html` to
+  `public_html_old_<date>` (nothing is deleted) and replaces it with a link to the site.
+- **If the site is an addon domain or subdomain:** leave `DEPLOY_LINK_PUBLIC_HTML=false`, open
+  **Domains**, click **Manage** on the domain (or create it), and set **Document Root** to
+  `zarincreative/public`.
 
-### 6. Clone the repository
+### 9. Deploy
 
-Open **Files → Git™ Version Control → Create**:
+1. Back in **Git™ Version Control → Manage → Pull or Deploy**, click **Deploy HEAD Commit** again.
+2. Wait about a minute. Then in File Manager, open `zarincreative/storage/logs/deploy.log`.
+   The last line should say **"Deployment finished."** If it says **ERROR**, the message explains what to change.
 
-| Field | Value |
-| --- | --- |
-| Clone a Repository | On |
-| Clone URL | `git@github.com:chanitech/zerincreative.git` |
-| Repository Path | `zarincreative`, which becomes `/home/USERNAME/zarincreative`. **Not** inside `public_html`. |
-| Repository Name | `Zarin Creative` |
+### 10. PHP version again, then HTTPS
 
-Click **Create**. When it finishes, click **Manage** and check that **Checked-Out Branch** is `main`.
-
-### 7. Point your domain at the `public` folder
-
-**If the site is on an addon domain or subdomain:** open **Domains**, then create the domain
-(or click **Manage** on it), and set **Document Root** to `zarincreative/public`.
-
-**If the site is your main domain** (which always uses `public_html`), replace
-`public_html` with a link to the `public` folder. In Terminal:
-
-```bash
-mv ~/public_html ~/public_html_old
-```
-
-```bash
-ln -s ~/zarincreative/public ~/public_html
-```
-
-Your old files are kept in `public_html_old`. If your host blocks this, ask their support to
-set the document root of your domain to `/home/USERNAME/zarincreative/public`.
-
-### 8. Create the settings file (`.env`)
-
-In Terminal:
-
-```bash
-cd ~/zarincreative && cp .env.production.example .env && chmod 600 .env
-```
-
-Then open **File Manager**. Click **Settings** (top right), tick **Show Hidden Files**, go to
-`zarincreative`, right-click `.env` and choose **Edit**. Replace every `CHANGE_ME`:
-
-- `APP_URL`: `https://yourdomain.com`
-- `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`: from step 3
-- `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`: from step 4
-- `ZARIN_EMAIL`, `ZARIN_PHONE`, `ZARIN_WHATSAPP`, `ZARIN_LOCATION` and the social links:
-  shown on the website. Leave a value empty to hide it.
-
-Leave `APP_KEY` empty; the deploy script fills it in. Save the file.
-
-### 9. Run the first deployment
-
-In Terminal:
-
-```bash
-cd ~/zarincreative && bash deploy.sh
-```
-
-It ends with **"Deployment finished."** If it stops early:
-
-- **"PHP 8.3 or newer was not found"**: list the installed versions with `ls /opt/cpanel | grep php`
-  (or `ls /opt/alt`), then run it with the full path, for example:
-  `PHP=/opt/cpanel/ea-php83/root/usr/bin/php bash deploy.sh`
-- **"Composer was not found"**: install Composer into your home folder, then run `bash deploy.sh` again:
-  ```bash
-  cd ~ && curl -sS https://getcomposer.org/installer | php && cd ~/zarincreative
-  ```
-  (If `php` there is older than 8.3, use the full PHP path from the previous point instead of `php`.)
-
-### 10. Turn on HTTPS
-
-1. Open **SSL/TLS Status** and click **Run AutoSSL**. This can take a few minutes.
-2. Open **Domains** and switch **Force HTTPS Redirect** on for your domain.
+1. **Main domain only:** because `public_html` is now the site's folder, open **MultiPHP Manager**
+   again and re-apply **PHP 8.3** to your domain.
+2. Open **SSL/TLS Status** and click **Run AutoSSL**. This can take a few minutes.
+3. Open **Domains** and switch **Force HTTPS Redirect** on.
 
 ### 11. Check the website
 
@@ -168,27 +138,30 @@ No cron job or queue worker is needed.
 
 ## Updating the website
 
-1. Make the change on your computer and merge it into `main` on GitHub.
-   **If you changed styles, scripts or Blade templates**, run `npm run build` first and commit the
-   updated `public/build` folder.
+1. Merge the change into `main` on GitHub. Wait until the **Actions** run shows a green tick for
+   *Publish production build* (about 3 minutes).
 2. In cPanel, open **Git™ Version Control → Manage → Pull or Deploy**:
-   1. click **Update from Remote** (downloads the latest `main`), then
-   2. click **Deploy HEAD Commit**, which runs `deploy.sh` through `.cpanel.yml`.
+   1. click **Update from Remote** (downloads the new production build), then
+   2. click **Deploy HEAD Commit**.
 
-Or do both from Terminal:
-
-```bash
-cd ~/zarincreative && git pull && bash deploy.sh
-```
-
-**After editing `.env`**, run `bash deploy.sh` again. Settings are cached, so changes only
+**After editing `.env`**, click **Deploy HEAD Commit** again. Settings are cached, so changes only
 take effect after a deploy.
 
+**Don't edit other files on the server.** Make changes on GitHub instead. Edited files make cPanel
+refuse to update. Only `.env` and files that git ignores (logs, uploads) are safe to change.
+
 **Services and portfolio content** come from `database/seeders/`. Every deployment re-runs the
-seeders. Entries are matched by their slug and updated; removing an entry from a seeder doesn't
-delete it from the database, so set `'is_published' => false` to hide a project instead.
+seeders, matching entries by their slug. Removing an entry from a seeder doesn't delete it from the
+database, so set `'is_published' => false` to hide a project instead.
 
 **Contact-form enquiries** are stored in the `inquiries` table. You can browse it in **phpMyAdmin**.
+
+## When the token expires
+
+Create a new token (step 2). Then in File Manager (with hidden files shown), open
+`zarincreative/.git/config`, choose **Edit**, and in the line
+`url = https://chanitech:…@github.com/chanitech/zerincreative.git`
+replace the old token with the new one. Save.
 
 ---
 
@@ -196,20 +169,22 @@ delete it from the database, so set `'is_published' => false` to hide a project 
 
 | Problem | Fix |
 | --- | --- |
-| "500 Server Error" or a blank page | Read the end of `~/zarincreative/storage/logs/laravel.log` (File Manager or `tail -50 storage/logs/laravel.log`). |
-| "Your Composer dependencies require a PHP version >= 8.3" | The website uses an older PHP than the Terminal does. Fix it in **MultiPHP Manager** (step 2). |
-| Page has no styling | Check that `~/zarincreative/public/build/manifest.json` exists and that the domain points at `zarincreative/public` (step 7). |
-| "419 Page Expired" when sending the contact form | HTTPS isn't active yet (step 10). Until it is, set `SESSION_SECURE_COOKIE=false` in `.env` and run `bash deploy.sh`. |
-| Clone fails with "Permission denied (publickey)" or "Host key verification failed" | Repeat step 5 and make sure `ssh -T git@github.com` greets you. |
-| GitHub says "Key is already in use" | That key is already used elsewhere on GitHub. Create a dedicated one with `ssh-keygen -t ed25519 -N "" -f ~/.ssh/zarin_deploy`, add `~/.ssh/zarin_deploy.pub` as the deploy key, and create `~/.ssh/config` containing `Host github.com` / `IdentityFile ~/.ssh/zarin_deploy` / `IdentitiesOnly yes` on three lines. |
-| **Deploy HEAD Commit** is disabled or says the working tree isn't clean | Run `cd ~/zarincreative && git status`. If cPanel's PHP settings added lines to `public/.htaccess`, run `git update-index --skip-worktree public/.htaccess` and try again. |
-| Contact messages don't arrive by email | Check the `MAIL_*` values (step 4). Errors are logged in `storage/logs/laravel.log`. The messages are still saved in the `inquiries` table. |
+| cPanel rejects the Clone URL with the token | Either make the repository public (GitHub **Settings → General → Danger Zone → Change visibility**) and clone `https://github.com/chanitech/zerincreative.git` instead; your passwords are never in Git, only in `.env` on the server. Or ask your host to enable SSH access. |
+| **Deploy HEAD Commit** is greyed out or says the working tree isn't clean | A file inside `zarincreative` was changed on the server. Undo that change, or ask me which file is involved. |
+| Deploy seems to do nothing and `deploy.log` doesn't appear | Check cPanel's own log in File Manager: `.cpanel/logs/` in your home folder (the newest `…git_deploy…` file). If deployments can't run on your plan, use a one-off cron job instead: **Cron Jobs → Add New Cron Job**, *Once Per Five Minutes*, command `/bin/bash /home/USERNAME/zarincreative/deploy.sh >/dev/null 2>&1`. When `deploy.log` shows "Deployment finished.", **delete** the cron job. |
+| `deploy.log` says "PHP 8.3 or newer was not found" | Ask your host to install PHP 8.3 for your account. |
+| "500 Server Error" or a blank page | Read the end of `zarincreative/storage/logs/laravel.log` in File Manager. |
+| "Your Composer dependencies require a PHP version >= 8.3" | The website runs on an older PHP. Fix it in **MultiPHP Manager** (step 10). |
+| Page has no styling | The wrong branch is checked out. **Manage** must show `production` (step 6). |
+| "419 Page Expired" when sending the contact form | HTTPS isn't active yet (step 10). Until it is, set `SESSION_SECURE_COOKIE=false` in `.env` and deploy again. |
+| Contact messages don't arrive by email | Check the `MAIL_*` values (step 5). Errors are logged in `storage/logs/laravel.log`. Messages are still saved in the `inquiries` table. |
 
-## Using a VPS instead of cPanel
+## With Terminal access or a VPS
 
-The same steps work on any Linux server with PHP 8.3+, MySQL and Composer:
+The same files work from a terminal:
 
-1. Clone the repository.
-2. `cp .env.production.example .env` and fill it in.
-3. `bash deploy.sh`.
-4. Point the web server's document root (Nginx `root` / Apache `DocumentRoot`) at the `public/` folder.
+1. Clone the `production` branch.
+2. Run `bash deploy.sh`.
+3. Point the web server's document root at `public/`.
+
+You can also deploy `main` directly; that needs Composer, plus `npm run build` to create `public/build`.

@@ -100,18 +100,13 @@ vite.config.js            Brand fonts (DM Sans, Montserrat, Source Serif 4, Corm
 
 ## Deployment
 
-Step-by-step instructions for cPanel hosting with Git™ Version Control are in
-**[DEPLOYMENT.md](DEPLOYMENT.md)**. In short, on the server:
+Step-by-step instructions for cPanel hosting (no Terminal needed) are in
+**[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
-```bash
-cp .env.production.example .env   # then fill in the CHANGE_ME values
-bash deploy.sh                    # dependencies, migrations, content, caches
-```
-
-Point the domain's document root at `public/`. `deploy.sh` is safe to re-run after every update.
-
-### Built assets are committed
-
-`public/build` (compiled CSS, JavaScript and self-hosted fonts) is committed to the repository,
-so servers without Node.js can run the site. **After changing styles, scripts or Blade
-templates, run `npm run build` and commit the updated `public/build` folder.**
+- After every push to `main` that passes the tests, GitHub Actions publishes a ready-to-run copy to
+  the **`production`** branch, including `vendor/` and `public/build`. Servers deploy that branch, so
+  they need neither Composer nor Node.js. The logic is in `.github/scripts/publish-production.sh`.
+- On the server, `deploy.sh` runs migrations, re-seeds content and refreshes caches. On the first run
+  it creates `.env` from `.env.production.example`. cPanel runs it via `.cpanel.yml`
+  (**Deploy HEAD Commit**); with a terminal, run `bash deploy.sh`. It's safe to re-run and logs to
+  `storage/logs/deploy.log`.
