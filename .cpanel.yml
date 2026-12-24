@@ -1,0 +1,7 @@
+---
+# cPanel Git Version Control: "Deploy HEAD Commit" runs these tasks inside the
+# repository folder. deploy.sh installs dependencies, migrates the database,
+# refreshes content and caches. See DEPLOYMENT.md.
+deployment:
+  tasks:
+    - /bin/bash deploy.sh
