@@ -2,17 +2,16 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
-Route::get('/about', [PageController::class, 'about'])->name('about');
-Route::get('/services', [ServiceController::class, 'index'])->name('services');
-
-Route::get('/work', [WorkController::class, 'index'])->name('work.index');
-Route::get('/work/{project}', [WorkController::class, 'show'])->name('work.show');
+Route::get('/services', [PageController::class, 'services'])->name('services');
+Route::get('/work', [PageController::class, 'work'])->name('work');
+Route::get('/work/{project:slug}', [PageController::class, 'project']);
+Route::view('/products', 'pages.products')->name('products');
+Route::view('/about', 'pages.about')->name('about');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])

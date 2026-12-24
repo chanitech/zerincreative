@@ -1,118 +1,146 @@
-<x-layouts.app title="About" description="Zarin Creative brings strategy, design, storytelling and digital technology together to help businesses find their voice, express their value and earn trust.">
-    <x-site.page-hero
-        eyebrow="About us"
-        title="About Our Work"
-        intro="We bring strategy, design, storytelling, and digital technology together to transform ideas into memorable brand experiences." />
+@php
+    $values = [
+        ['excellence', 'Excellence', 'We pursue high standards in our thinking, creativity and delivery.'],
+        ['creativity', 'Creativity', 'We explore ideas and possibilities to develop distinctive solutions.'],
+        ['integrity', 'Integrity', 'We value honesty, responsibility and trust in our relationships.'],
+        ['collaboration', 'Collaboration', 'We believe better outcomes emerge through shared understanding and teamwork.'],
+        ['continuous-learning', 'Continuous Learning', 'We keep developing our knowledge, skills and use of emerging technologies.'],
+    ];
+@endphp
 
-    {{-- Story ---------------------------------------------------------------- --}}
-    <section class="bg-white">
-        <div class="container-site grid grid-cols-1 items-center gap-14 py-24 sm:py-32 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
-            <div data-reveal>
-                <p class="eyebrow">Who we are</p>
-                <h2 class="heading-lg mt-5 text-balance">We help businesses find their voice<span class="dot">.</span></h2>
-                <div class="mt-8 space-y-6 text-lg leading-relaxed text-navy-900/80">
-                    <p>
-                        At <strong class="font-bold text-navy-900">ZARIN Creative</strong>, we believe a great product can still go unnoticed when
-                        its brand does not clearly communicate its value. That is the gap we close.
-                    </p>
-                    <p>
-                        We help businesses find their voice, express their value, earn trust, and create meaningful connections with their
-                        audiences, combining clear strategy with distinctive design, compelling content and dependable digital technology.
-                    </p>
-                </div>
+<x-layouts.app page="about" title="Our Story, Founder & Team" description="Discover the story, philosophy, founder and people behind ZARIN Creative, an integrated creative, marketing and digital agency based in Zanzibar, Tanzania.">
+    <section class="page-hero about-hero">
+        <div class="container">
+            <p class="eyebrow"><span></span> WHO WE ARE</p>
+            <h1>Creativity with purpose.<br><em>Solutions with meaning.</em></h1>
+            <p>ZARIN Creative brings strategy, design, content and digital technology together to help businesses communicate their value, build distinctive brands and connect with the people they serve.</p>
+        </div>
+        <div class="hero-index" aria-hidden="true">ABOUT / ZARIN</div>
+    </section>
+
+    <section class="about-story section-pad">
+        <div class="container about-intro-grid">
+            <div>
+                <p class="eyebrow dark">ABOUT ZARIN CREATIVE</p>
+                <h2>We bring ideas, strategy and technology <em>together.</em></h2>
             </div>
-            <div class="relative" data-reveal style="--reveal-delay: 120ms">
-                <div class="tile aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]">
-                    <img src="{{ asset('images/hero/zarin-office.webp') }}" alt="The Zarin Creative studio reception" width="1034" height="1110" loading="lazy" class="object-[50%_35%]">
-                </div>
-                <div class="absolute -bottom-8 -left-4 hidden max-w-xs rounded-2xl bg-navy-900 p-7 text-white shadow-2xl sm:block lg:-left-10">
-                    <x-brand-dots class="text-sm" />
-                    <p class="mt-4 font-elegant text-2xl leading-snug font-semibold italic">&ldquo;A great product deserves a great brand&rdquo;.</p>
-                </div>
+            <div class="about-story-copy">
+                <p class="lead">ZARIN Creative is an integrated creative, marketing and digital agency based in Zanzibar, Tanzania.</p>
+                <p>We help businesses and organisations communicate their value, build distinctive brands and create meaningful connections with the people they serve. Our work brings together business understanding, strategic thinking, creative execution, storytelling and technology.</p>
+                <p>We believe a great product or service deserves more than a good presentation. It needs clear direction, a recognisable identity, effective communication and the right ways to reach its audience.</p>
+                <a class="text-link" href="{{ route('services') }}">Explore what we do <span aria-hidden="true">↗</span></a>
+            </div>
+            <figure class="about-zanzibar-visual">
+                <img src="{{ asset('assets/images/sections/zanzibar-doorway.webp') }}" alt="Traditional carved wooden doorway in Stone Town, Zanzibar" width="900" height="1200" loading="lazy">
+                <figcaption><span class="zanzibar-location-mark" aria-hidden="true">↗</span><span><strong>ROOTED IN ZANZIBAR</strong><small>Connected to the world.</small></span></figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="story-section section-pad">
+        <div class="container story-layout">
+            <div class="story-visual">
+                <img src="{{ asset('assets/images/team/about-team.webp') }}" alt="Creative professionals collaborating in a modern studio" loading="lazy">
+                <x-capability-sequence class="story-capability-sequence" />
+            </div>
+            <div class="story-copy">
+                <p class="eyebrow dark">OUR STORY</p>
+                <h2>A creative journey.<br><em>An expanding vision.</em></h2>
+                <p>Our creative journey began in 2014 with an exploration of graphic design and the possibilities of visual communication. Over time, that interest developed into broader experience across design, photography, video production, editing and multimedia.</p>
+                <p>Working across areas including consumer electronics, education and nonprofit initiatives revealed a wider need: organisations benefit most when strategy, identity, communication and technology work together.</p>
+                <p>That understanding shaped the direction of ZARIN Creative, bringing complementary capabilities into one connected agency, with a commitment to purposeful work, quality and continuous growth.</p>
             </div>
         </div>
     </section>
 
-    {{-- Pillars -------------------------------------------------------------- --}}
-    <section class="relative isolate overflow-hidden bg-navy-radial text-white">
-        <img src="{{ asset('images/about/studio-desk.webp') }}" alt="" aria-hidden="true" loading="lazy"
-            class="pointer-events-none absolute right-0 bottom-0 -z-10 w-full max-w-[60rem] opacity-30 [mask-image:linear-gradient(to_top,black_40%,transparent)]">
+    <section class="philosophy section-pad">
+        <div class="container philosophy-inner">
+            <p class="eyebrow">OUR PHILOSOPHY</p>
+            <h2>A Great Product<br><em>Deserves a Great Brand.</em></h2>
+            <p>A great product can go unnoticed when its value is not communicated effectively. Businesses need to be understood, recognised and trusted by the people they are meant to serve. We connect strategic thinking, creativity and technology to help make that happen.</p>
+        </div>
+    </section>
 
-        <div class="container-site py-24 sm:py-32">
-            <div class="max-w-3xl" data-reveal>
-                <p class="eyebrow">What we do</p>
-                <h2 class="heading-lg mt-5">{{ config('zarin.tagline') }}</h2>
+    <section class="founder-section section-pad">
+        <div class="container founder-layout">
+            <div class="founder-photo-wrap">
+                <x-photo src="team/founder-portrait.webp" alt="Portrait of Mundhir Nassor Al-Bajoun, Founder and CEO of ZARIN Creative"><div class="founder-monogram" aria-hidden="true">MN</div></x-photo>
+                <span class="founder-photo-caption">MUNDHIR NASSOR AL-BAJOUN · FOUNDER &amp; CEO</span>
             </div>
+            <div class="founder-message">
+                <p class="eyebrow dark">A WORD FROM THE FOUNDER &amp; CEO</p>
+                <h2>Building with purpose.<br><em>Creating with intention.</em></h2>
+                <div class="founder-quote-mark" aria-hidden="true">“</div>
+                <p class="founder-lead">ZARIN Creative is built on a simple belief: great ideas and great products deserve to be presented with the quality, clarity and creativity they deserve.</p>
+                <p>My journey into the creative field began with an interest in graphic design and gradually grew into a wider appreciation of how design, photography, video, communication and technology can shape the way people experience a business.</p>
+                <p>Over time, I came to understand that these disciplines are most powerful when they work together. A business does not simply need a logo, a video or a website. It needs a clear direction, a recognisable identity, meaningful communication and solutions that help it connect with its audience.</p>
+                <p>That thinking is at the heart of ZARIN Creative. Our ambition is to bring these capabilities together, approach every project with purpose and deliver work that creates meaningful value for the businesses and organisations we serve.</p>
+                <p>We are committed to continuous learning, creative excellence and innovation. Our goal is not simply to complete projects, but to build lasting relationships and develop solutions that make a real difference.</p>
+                <div class="founder-signoff"><strong>Mundhir Nassor Al-Bajoun</strong><span>Founder &amp; CEO, ZARIN Creative</span></div>
+            </div>
+        </div>
+    </section>
 
-            <div class="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($services as $service)
-                    <a href="{{ route('services') }}#{{ $service->slug }}"
-                        class="group rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-brand-blue/60 hover:bg-white/[0.07]"
-                        data-reveal style="--reveal-delay: {{ $loop->index * 90 }}ms">
-                        <x-service-icon :service="$service" size="sm" />
-                        <h3 class="mt-8 font-display text-2xl font-bold">{{ $service->name }}</h3>
-                        <p class="mt-2 text-white/75">{{ $service->tagline }}</p>
-                        <span class="link-arrow mt-6">Learn more <x-icon name="arrow-right" class="size-4" /></span>
-                    </a>
+    <section class="mission-vision section-pad">
+        <div class="container mission-grid">
+            <article>
+                <p class="eyebrow">OUR MISSION</p>
+                <h2>Empowering businesses<br>through <em>connected creativity.</em></h2>
+                <p>To empower businesses and organisations through integrated creative, marketing and digital solutions that strengthen brands, improve communication and create meaningful value.</p>
+            </article>
+            <article>
+                <p class="eyebrow">OUR VISION</p>
+                <h2>Excellence without<br><em>boundaries.</em></h2>
+                <p>To become an internationally recognised creative and technology company, distinguished by excellence, innovation and the ability to transform ideas into meaningful solutions.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="values section-pad">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">WHAT GUIDES US</p>
+                    <h2>The principles<br><em>behind our work.</em></h2>
+                </div>
+                <p>Our values shape how we think, collaborate, create and deliver, and how we build relationships with the people we serve.</p>
+            </div>
+            <div class="values-grid values-five">
+                @foreach ($values as [$image, $title, $text])
+                    <article>
+                        <div class="value-photo"><img src="{{ asset("assets/images/about-values/{$image}.jpg") }}" alt="" width="640" height="480" loading="lazy"></div>
+                        <h3>{{ $title }}</h3>
+                        <p>{{ $text }}</p>
+                    </article>
                 @endforeach
             </div>
         </div>
     </section>
 
-    {{-- Process -------------------------------------------------------------- --}}
-    <section class="bg-ice">
-        <div class="container-site py-24 sm:py-32">
-            <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-                <div data-reveal>
-                    <p class="eyebrow">How we work</p>
-                    <h2 class="heading-lg mt-5 text-balance">From idea to a brand people remember<span class="dot">.</span></h2>
-                    <p class="mt-6 text-lg leading-relaxed text-navy-900/75">
-                        Every project follows a clear path, so you always know where we are, what comes next and why.
-                    </p>
-                </div>
-
-                @php
-                    $steps = [
-                        ['Discover', 'We listen first: your business, your audience, your competitors and what success looks like for you.'],
-                        ['Define', 'We turn insight into strategy, clarifying your positioning, your message and the plan to deliver it.'],
-                        ['Create', 'We design, write, shoot and build, crafting every touchpoint to express your value consistently.'],
-                        ['Launch & grow', 'We roll it out, manage it and measure it, refining as we learn what connects with your audience.'],
-                    ];
-                @endphp
-                <ol class="grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2">
-                    @foreach ($steps as [$name, $text])
-                        <li class="relative border-t-2 border-navy-900/10 pt-8" data-reveal style="--reveal-delay: {{ $loop->index * 90 }}ms">
-                            <span class="absolute -top-[2px] left-0 h-0.5 w-14 bg-brand-blue"></span>
-                            <span class="font-serif text-5xl font-semibold text-brand-blue">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            <h3 class="mt-4 text-2xl font-bold tracking-tight">{{ $name }}</h3>
-                            <p class="mt-3 leading-relaxed text-navy-900/75">{{ $text }}</p>
-                        </li>
-                    @endforeach
-                </ol>
+    <section class="people-section section-pad">
+        <div class="container people-layout">
+            <div>
+                <p class="eyebrow">OUR PEOPLE</p>
+                <h2>Different expertise.<br><em>One shared ambition.</em></h2>
+                <p>Our work brings together a network of international creative, strategic and technical professionals with different areas of expertise. We collaborate across disciplines and assemble the right capabilities around each project's needs.</p>
+            </div>
+            <div class="people-stats">
+                <div><strong>08</strong><span>Professionals in our network</span></div>
+                <div><strong>30+</strong><span>Years of combined experience</span></div>
+                <div><strong>100+</strong><span>Projects across our wider creative journey</span></div>
             </div>
         </div>
     </section>
 
-    {{-- Partnership ---------------------------------------------------------- --}}
-    <section class="bg-white">
-        <div class="container-site py-24 sm:py-28">
-            <div class="grid grid-cols-1 items-center gap-10 rounded-[2rem] border border-ice-300 bg-gradient-to-br from-white to-ice p-8 sm:p-12 lg:grid-cols-[auto_1fr] lg:gap-16 lg:p-16" data-reveal>
-                <div class="grid size-24 place-items-center rounded-3xl bg-navy-900 text-brand-red shadow-xl sm:size-28">
-                    <x-icon name="code" class="size-12 sm:size-14" />
-                </div>
-                <div>
-                    <p class="eyebrow">Partnership</p>
-                    <h2 class="heading-md mt-4">In collaboration with {{ config('zarin.partner.name') }}<span class="dot">.</span></h2>
-                    <p class="mt-5 max-w-3xl text-lg leading-relaxed text-navy-900/75">
-                        Our digital work, from websites to products and interactive systems, is delivered in collaboration with
-                        {{ config('zarin.partner.name') }}, pairing creative thinking with solid engineering so your brand works as well
-                        as it looks.
-                    </p>
-                </div>
+    <section class="commitment section-pad">
+        <div class="container commitment-layout">
+            <div class="commitment-inner">
+                <p class="eyebrow">WHAT WE AIM TO CREATE</p>
+                <h2>Thoughtful work.<br><em>Meaningful value.</em></h2>
+                <p class="commitment-copy">Whether developing a brand, producing content or building a digital solution, our focus is on work that is relevant, purposeful and aligned with the needs of the businesses we serve.</p>
+                <a class="btn btn-gold" href="{{ route('contact') }}">Work With Us <span aria-hidden="true">↗</span></a>
             </div>
+            <div class="commitment-image"><img src="{{ asset('assets/images/sections/why-zarin-background.webp') }}" alt="The ZARIN Creative logo on the studio reception wall" loading="lazy"></div>
         </div>
     </section>
-
-    <x-site.statement />
-    <x-site.cta />
 </x-layouts.app>

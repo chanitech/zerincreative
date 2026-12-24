@@ -2,54 +2,42 @@
 
 /*
 |--------------------------------------------------------------------------
-| Zarin Creative – site settings
+| ZARIN Creative – site settings
 |--------------------------------------------------------------------------
 |
-| Company details shown across the website (header, footer, contact page,
-| structured data). Every value can be overridden from the .env file so the
-| same codebase works in local, staging and production environments.
+| Company details shown across the website (footer, contact page, structured
+| data).
 |
 */
 
 return [
 
-    'name' => env('ZARIN_NAME', 'Zarin Creative'),
+    'name' => 'ZARIN Creative',
 
-    'tagline' => 'Strategy. Design. Content. Digital.',
+    'tagline' => 'Integrated Creative & Digital Solutions',
 
-    'description' => 'Zarin Creative brings strategy, design, storytelling and digital technology together to transform ideas into memorable brand experiences.',
+    'description' => 'ZARIN Creative brings strategy, design, content and digital together to help businesses build brands, communicate value and grow.',
 
-    'partner' => [
-        'name' => 'CHANI Technologies',
-        'url' => env('ZARIN_PARTNER_URL'),
-    ],
+    'email' => 'info@zarincreative.co.tz',
 
-    'contact' => [
-        // Public contact details. Leave empty to hide them on the website.
-        'email' => env('ZARIN_EMAIL'),
-        'phone' => env('ZARIN_PHONE'),
-        'whatsapp' => env('ZARIN_WHATSAPP'), // International format, digits only, e.g. 255700000000
-        'location' => env('ZARIN_LOCATION', 'Tanzania'),
+    'whatsapp_url' => 'https://wa.me/message/3OJWTD2V6MGZM1',
 
-        // Where new contact-form enquiries are delivered.
-        'inbox' => env('ZARIN_INBOX_EMAIL', env('ZARIN_EMAIL')),
-    ],
+    'instagram_url' => 'https://www.instagram.com/zarin.creative',
 
-    'social' => array_filter([
-        'instagram' => env('ZARIN_INSTAGRAM'),
-        'linkedin' => env('ZARIN_LINKEDIN'),
-        'facebook' => env('ZARIN_FACEBOOK'),
-        'x' => env('ZARIN_X'),
-    ]),
+    'location' => 'Zanzibar, Tanzania',
 
-    // Options offered in the "What can we help with?" field on the contact form.
-    'enquiry_topics' => [
-        'strategy' => 'Strategy & marketing',
-        'brand-identity' => 'Brand identity & graphic design',
-        'social-media' => 'Social media & campaigns',
-        'content' => 'Photography & film',
-        'digital' => 'Website or digital product',
-        'other' => 'Something else',
+    // Where contact-form enquiries are emailed.
+    'inbox' => env('ZARIN_INBOX_EMAIL') ?: 'info@zarincreative.co.tz',
+
+    // Choices on the enquiry form in addition to the services in the database.
+    'extra_enquiry_options' => ['Integrated project', 'ShulePRO', 'Not sure yet'],
+
+    'budgets' => [
+        'Below TZS 500,000',
+        'TZS 500,000 to 2,000,000',
+        'TZS 2,000,000 to 5,000,000',
+        'TZS 5,000,000 to 10,000,000',
+        'Above TZS 10,000,000',
     ],
 
 ];

@@ -3,148 +3,105 @@
 namespace Database\Seeders;
 
 use App\Models\Project;
-use App\Models\WorkCategory;
 use Illuminate\Database\Seeder;
 
 class PortfolioSeeder extends Seeder
 {
     /**
-     * Portfolio content from the "Selected Work" deck.
+     * Projects on the "Our Work" page, in display order.
      *
-     * Images live in public/images/work/{project}/. To add a project, add an
-     * entry below (or insert a row in the `projects` table) and run:
-     *   php artisan db:seed --class=PortfolioSeeder
+     * Images live in public/assets/images/projects. A project whose image file
+     * does not exist yet is shown with a branded title card instead.
      */
     public function run(): void
     {
-        $brand = WorkCategory::updateOrCreate(['slug' => 'brand-identity'], [
-            'title' => 'Brand Identity & Graphic Design',
-            'short_title' => 'Brand Identity',
-            'intro' => 'We create distinctive brand identities and compelling graphic designs, from memorable logos to professional marketing materials, helping businesses stand out and leave a lasting impression.',
-            'theme' => 'light',
-            'sort_order' => 1,
-        ]);
-
-        $social = WorkCategory::updateOrCreate(['slug' => 'social-media'], [
-            'title' => 'Social Media & Campaign Design',
-            'short_title' => 'Social Media',
-            'intro' => 'We create engaging social content and campaigns that connect brands with audiences, bring offers to life, and build a consistent digital presence.',
-            'theme' => 'dark',
-            'sort_order' => 2,
-        ]);
-
         $projects = [
-            // Brand Identity & Graphic Design
             [
-                'category' => $brand,
                 'title' => 'Zanzibar Rovers Tours & Safaris',
                 'slug' => 'zanzibar-rovers-tours-and-safaris',
-                'client' => 'Zanzibar Rovers Tours & Safaris',
-                'discipline' => 'Logo & Brand Design',
-                'summary' => "A distinctive tourism identity inspired by Zanzibar's heritage; beyond the usual palm tree and ocean designs used by most Zanzibar tourism companies.",
-                'body' => "Most tourism brands on the island lean on the same visual shorthand: palm trees, beaches and ocean waves. For Zanzibar Rovers we looked to Zanzibar's heritage instead, creating a mark that feels rooted, premium and unmistakably local.\n\nThe identity was developed into a full set of logo lockups and colourways, then brought to life on real-world touchpoints, from branded merchandise to reception signage.",
-                'deliverables' => ['Logo design', 'Logo lockups & colourways', 'Merchandise application', 'Signage application'],
-                'cover_image' => 'images/work/zanzibar-rovers/reception-signage.webp',
-                'gallery' => [
-                    ['src' => 'images/work/zanzibar-rovers/reception-signage.webp', 'alt' => 'Zanzibar Rovers logo on reception signage'],
-                    ['src' => 'images/work/zanzibar-rovers/cap-mockup.webp', 'alt' => 'Zanzibar Rovers logo embroidered on a green cap'],
-                    ['src' => 'images/work/zanzibar-rovers/brand-artboard.webp', 'alt' => 'Zanzibar Rovers logo variations on the design artboard'],
-                ],
+                'discipline' => 'Brand Identity & Graphic Design',
+                'summary' => 'ZARIN developed a distinctive tourism identity inspired by Zanzibar’s heritage. The logo brings together a traditional Zanzibar door and a dhow, creating a visual identity rooted in the island’s architectural and maritime character.',
+                'deliverables' => ['Logo design', 'brand identity'],
+                'cover_image' => 'zanzibar-rovers.jpg',
             ],
             [
-                'category' => $brand,
                 'title' => 'Arise Creative',
                 'slug' => 'arise-creative',
-                'client' => 'Arise Creative',
-                'discipline' => 'Brand Identity & Guidelines Design',
-                'summary' => 'A 12-page guide defining visual style, imagery, tone of voice, and brand consistency.',
-                'body' => "Arise Creative needed a single source of truth to keep their brand consistent as it grows. We designed a 12-page brand guidelines document covering logo variations, visual style, imagery and tone of voice.\n\nThe result gives their team clear, practical rules for applying the identity with confidence across every channel.",
-                'deliverables' => ['Brand identity', 'Logo variations', '12-page brand guidelines', 'Imagery & tone of voice'],
-                'cover_image' => 'images/work/arise-creative/guidelines-book.webp',
-                'gallery' => [
-                    ['src' => 'images/work/arise-creative/guidelines-book.webp', 'alt' => 'Arise Creative brand guidelines: tone of voice and imagery style spreads'],
-                    ['src' => 'images/work/arise-creative/logo-variations.webp', 'alt' => 'Arise Creative logo variations page'],
-                    ['src' => 'images/work/arise-creative/guidelines-screen.webp', 'alt' => 'Arise Creative brand guidelines on a laptop screen'],
-                ],
+                'discipline' => 'Brand Identity & Guidelines',
+                'summary' => 'A 12 page brand guide defining the visual style, imagery, tone of voice and principles needed to maintain brand consistency.',
+                'deliverables' => ['Brand identity', 'guidelines design'],
+                'cover_image' => 'arise-creative.jpg',
             ],
             [
-                'category' => $brand,
                 'title' => 'YAM Enterprises',
                 'slug' => 'yam-enterprises',
-                'client' => 'YAM Enterprises Limited',
                 'discipline' => 'Business Stationery Design',
-                'summary' => 'A complete stationery system, including business cards, letterhead, receipts, and documents.',
-                'body' => 'We extended the YAM Enterprises identity into a cohesive stationery system. Rich burgundy and gold detailing carries through every piece, so each card, letter and document reinforces a polished, professional first impression.',
-                'deliverables' => ['Business cards', 'Letterhead', 'Receipts', 'Business documents', 'Branded notebook'],
-                'cover_image' => 'images/work/yam-enterprises/business-cards.webp',
-                'gallery' => [
-                    ['src' => 'images/work/yam-enterprises/business-cards.webp', 'alt' => 'YAM Enterprises business cards'],
-                    ['src' => 'images/work/yam-enterprises/letterhead.webp', 'alt' => 'YAM Enterprises letterhead'],
-                    ['src' => 'images/work/yam-enterprises/notebook.webp', 'alt' => 'YAM Enterprises branded notebook'],
-                ],
+                'summary' => 'A coordinated stationery system developed for business communication, including business cards, letterhead, receipts and documents.',
+                'deliverables' => ['Business stationery', 'graphic design'],
+                'cover_image' => 'yam-enterprises.jpg',
             ],
-
-            // Social Media & Campaign Design
             [
-                'category' => $social,
                 'title' => 'Hisense Azikiwe Flagship',
                 'slug' => 'hisense-azikiwe-flagship',
-                'client' => 'Hisense Azikiwe Flagship',
-                'discipline' => 'Social Media Management',
-                'summary' => 'We manage the Hisense Azikiwe Flagship social media accounts with consistent content creation, community engagement, and timely updates that keep the brand top of mind.',
-                'body' => 'As the official Hisense flagship store at Azikiwe, Dar es Salaam, the brand needs a social presence that is always on. We plan, create and publish content for its accounts, engage with the community and keep followers up to date with products, offers and in-store moments.',
-                'deliverables' => ['Social media management', 'Content creation', 'Community engagement', 'Product & offer updates'],
-                'cover_image' => 'images/work/hisense-azikiwe/instagram-profile.webp',
-                'gallery' => [
-                    ['src' => 'images/work/hisense-azikiwe/instagram-profile.webp', 'alt' => 'Hisense Azikiwe Instagram profile managed by Zarin Creative'],
-                    ['src' => 'images/work/hisense-azikiwe/in-store-content.webp', 'alt' => 'In-store football content for Hisense Azikiwe'],
-                ],
+                'discipline' => 'Social Media & Campaign Design',
+                'summary' => 'Ongoing social media management for the Hisense Azikiwe Flagship, including consistent content creation, community engagement and timely updates that keep the brand visible to its audience.',
+                'deliverables' => ['Social media management', 'content creation', 'community engagement'],
+                'cover_image' => 'hisense-azikiwe.jpg',
             ],
             [
-                'category' => $social,
-                'title' => 'FIFA World Cup 2026 Campaign',
+                'title' => 'Hisense FIFA World Cup 2026 Campaign',
                 'slug' => 'fifa-world-cup-2026-campaign',
-                'client' => 'Hisense Azikiwe Flagship',
                 'discipline' => 'Campaign Design & Execution',
-                'summary' => 'We designed and executed a high impact campaign around the FIFA World Cup 2026, featuring a 20% discount on all products through football themed promotions and engaging visuals.',
-                'body' => 'With Hisense as an official sponsor of the FIFA World Cup 2026, the tournament was the perfect moment to drive store traffic. We built a football-themed campaign around a 20% discount on all products, from the hero key visual to supporting social creatives, and carried it through execution.',
-                'deliverables' => ['Campaign concept', 'Key visual', 'Social media creatives', 'Campaign execution'],
-                'cover_image' => 'images/work/fifa-world-cup-2026/twenty-percent-off.webp',
-                'gallery' => [
-                    ['src' => 'images/work/fifa-world-cup-2026/twenty-percent-off.webp', 'alt' => 'Hisense FIFA World Cup 2026 campaign: 20% off on all products'],
-                    ['src' => 'images/work/fifa-world-cup-2026/fans-and-tv.webp', 'alt' => 'Football fans celebrating beside a Hisense TV'],
-                ],
-                'year' => 2026,
+                'summary' => 'A high impact campaign built around a 20% discount on products, using football themed promotions and engaging visual content.',
+                'deliverables' => ['Campaign strategy', 'campaign design', 'promotional content'],
+                'cover_image' => 'hisense-fifa-world-cup.jpg',
             ],
             [
-                'category' => $social,
-                'title' => 'Engaging Content Series',
+                'title' => 'Hisense Content Series',
                 'slug' => 'engaging-content-series',
-                'client' => 'Hisense Azikiwe Flagship',
                 'discipline' => 'Promotions, Lifestyle & Brand Awareness',
-                'summary' => 'From lifestyle focused posts to promotional highlights, we create content that informs, inspires, and drives brand awareness across every touchpoint.',
-                'body' => 'Beyond campaigns, a brand needs a steady rhythm of content people want to see. This ongoing series mixes lifestyle storytelling, product promotions and community moments such as customer giveaways, keeping the brand visible and relatable.',
-                'deliverables' => ['Lifestyle content', 'Promotional posts', 'Giveaways & community moments', 'Brand awareness'],
-                'cover_image' => 'images/work/engaging-content-series/cool-comfort.webp',
-                'gallery' => [
-                    ['src' => 'images/work/engaging-content-series/cool-comfort.webp', 'alt' => 'Hisense air conditioner lifestyle post: Cool comfort for every moment'],
-                    ['src' => 'images/work/engaging-content-series/giveaway-winners.webp', 'alt' => 'Hisense customer giveaway winners'],
-                ],
+                'summary' => 'A collection of lifestyle focused posts and promotional highlights created to inform, inspire and build brand awareness across social media touchpoints.',
+                'deliverables' => ['Social media content', 'promotional content'],
+                'cover_image' => 'hisense-content-series.jpg',
+            ],
+            [
+                'title' => 'Dr. Nassor Hamad',
+                'slug' => 'dr-nassor-hamad',
+                'discipline' => 'Educational Content Production',
+                'summary' => 'An educational storytelling series focused on self understanding, presented by Dr. Nassor H. Albajoun. The videos use an accessible format to communicate ideas that encourage viewers to reflect and learn.',
+                'deliverables' => ['Educational content', 'video production', 'storytelling'],
+                'cover_image' => 'dr-nassor-hamad.jpg',
+            ],
+            [
+                'title' => 'Misukosuko',
+                'slug' => 'misukosuko',
+                'discipline' => 'Documentary Filmmaking & Music Production',
+                'summary' => 'A meaningful life song project that preserves a real story and conveys its message through visual storytelling and music.',
+                'deliverables' => ['Documentary filmmaking', 'music production'],
+                'cover_image' => 'misukosuko.jpg',
+            ],
+            [
+                'title' => 'KAYA Wellness Foundation',
+                'slug' => 'kaya-wellness-foundation',
+                'discipline' => 'Website Design & Development',
+                'summary' => 'A responsive wellness website designed to make online consultations easy to discover and access. The experience presents the foundation’s services through clear navigation across desktop, tablet and mobile devices.',
+                'deliverables' => ['Website design', 'responsive development', 'user experience'],
+                'cover_image' => 'kaya-wellness-foundation.jpg',
+            ],
+            [
+                'title' => 'ShulePRO',
+                'slug' => 'shulepro',
+                'discipline' => 'Digital Product & System Development',
+                'summary' => 'An integrated school management and performance platform designed to simplify school administration, streamline daily operations, improve communication between departments and connect school management, teachers and parents through a digital platform.',
+                'deliverables' => ['Digital product development', 'system design', 'software development'],
+                'cover_image' => 'shulepro.webp',
             ],
         ];
 
-        foreach ($projects as $order => $data) {
-            $category = $data['category'];
-            unset($data['category']);
-
+        foreach ($projects as $order => $project) {
             Project::updateOrCreate(
-                ['slug' => $data['slug']],
-                $data + [
-                    'work_category_id' => $category->id,
-                    'is_featured' => true,
-                    'is_published' => true,
-                    'sort_order' => $order + 1,
-                ],
+                ['slug' => $project['slug']],
+                $project + ['is_published' => true, 'sort_order' => $order + 1],
             );
         }
     }

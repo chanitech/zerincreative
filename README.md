@@ -1,21 +1,22 @@
-# Zarin Creative website
+# ZARIN Creative website
 
-The website for **Zarin Creative**: *Strategy. Design. Content. Digital.*
-Built with Laravel 13, Blade, Tailwind CSS 4 and Vite, and designed after the
-Zarin Creative *Selected Work* deck: navy and electric blue, the green, yellow and red
-brand squares, serif headlines with a blue full stop, and the numbered portfolio layout.
+The website for **ZARIN Creative**, an integrated creative, marketing and digital agency in Zanzibar, Tanzania.
+Built with Laravel 13, Blade, plain CSS and Vite, following the design supplied by ZARIN Creative.
 
 ## Pages
 
 | URL | What it shows |
 | --- | --- |
-| `/` | Hero, brand statement, About + the four service pillars, the two *Our Work* portfolio sections, call to action |
-| `/work` | All projects, filterable by category (`/work?category=brand-identity`) |
-| `/work/{slug}` | Project case study: gallery with lightbox, story, deliverables, previous/next and related projects |
-| `/services` | Strategy, Design, Content and Digital in detail, each with a "discuss a project" link |
-| `/about` | Who we are, what we do, how we work, the CHANI Technologies partnership |
-| `/contact` | Enquiry form (validated, rate-limited, spam honeypot) saved to the database and emailed to the team |
-| `/sitemap.xml`, `/robots.txt` | Generated automatically for search engines |
+| `/` | Hero, the four capabilities, selected projects, why ZARIN, process, ShulePRO, client experiences |
+| `/services` | Strategy, Design, Content and Digital; each service links to the enquiry form with that service selected |
+| `/work` | All projects. Old links such as `/work/arise-creative` redirect to the project on this page |
+| `/products` | ShulePRO: five functions and ten modules |
+| `/about` | Story, philosophy, founder's message, mission and vision, values, people |
+| `/contact` | Enquiry form (validated, rate-limited, spam honeypot), saved to the database and emailed; FAQs |
+| `/privacy` | Privacy notice |
+| `/sitemap.xml`, `/robots.txt` | Generated for search engines |
+
+Visitors can switch between light and dark mode; their choice is remembered.
 
 ## Getting started
 
@@ -26,77 +27,50 @@ composer run setup   # installs dependencies, creates .env + SQLite DB, migrates
 php artisan serve    # http://localhost:8000
 ```
 
-During development run `npm run dev` alongside `php artisan serve` for hot reloading.
+During development run `npm run dev` alongside `php artisan serve`. Run the tests with `php artisan test`.
 
-Run the tests with:
+## Editing content
 
-```bash
-php artisan test
-```
+| What | Where |
+| --- | --- |
+| Email, WhatsApp, Instagram, location, budget ranges | `config/zarin.php` |
+| Services (also fill the enquiry form's service list) | `database/seeders/ServiceSeeder.php` |
+| Projects on *Our Work* | `database/seeders/PortfolioSeeder.php` |
+| All other text | `resources/views/pages/` |
 
-## Configuration
+After changing a seeder run `php artisan db:seed --force` (deployments do this for you). Entries are matched by
+slug, so re-running is safe. Set `'is_published' => false` to hide a project.
 
-Company details live in `config/zarin.php` and are set from `.env`. Empty values are hidden
-on the site, so the email, phone, WhatsApp and social links only appear once you fill them in:
+To deliver enquiry emails, set the `MAIL_*` values in `.env`. With the default `MAIL_MAILER=log` they are only
+written to `storage/logs/laravel.log`. Every enquiry is also stored in the `inquiries` table.
 
-```dotenv
-ZARIN_EMAIL=hello@your-domain.com
-ZARIN_PHONE="+255 ..."
-ZARIN_WHATSAPP=255...          # digits only, used for the wa.me link
-ZARIN_LOCATION="Dar es Salaam, Tanzania"
-ZARIN_INBOX_EMAIL=             # where enquiries are emailed (defaults to ZARIN_EMAIL)
-ZARIN_PARTNER_URL=             # link for "In collaboration with CHANI Technologies"
-ZARIN_INSTAGRAM= / ZARIN_LINKEDIN= / ZARIN_FACEBOOK= / ZARIN_X=
-```
+## Images
 
-To actually deliver enquiry emails, configure a mailer (`MAIL_MAILER`, `MAIL_HOST`, …). With the
-default `MAIL_MAILER=log` they are written to `storage/logs/laravel.log`. Every enquiry is always
-stored in the `inquiries` table, even if sending the email fails.
+Images are in `public/assets`, with the same folders and names as the supplied design. To replace one, overwrite the
+file and keep its name.
 
-## Managing content
+**Not supplied yet.** The site shows a branded placeholder until these files are added under `public/assets/images/`:
 
-Services and portfolio projects are stored in the database and seeded from:
+- `team/founder-portrait.webp`
+- `products/shulepro/dashboard.webp`, `products/shulepro/logo.webp`
+- `projects/dr-nassor-hamad.jpg`, `projects/misukosuko.jpg`, `projects/kaya-wellness-foundation.jpg`, `projects/shulepro.webp`
 
-- `database/seeders/ServiceSeeder.php`: the four pillars (name, tagline, summary, offerings, icon colour)
-- `database/seeders/PortfolioSeeder.php`: the portfolio categories and projects
+**Stand-ins to replace with the originals:**
 
-To add or edit a project, put its images in `public/images/work/{project}/`, add or update the
-entry in `PortfolioSeeder.php` and run:
+- `capabilities/*.jpg`, `sections/home-hero.webp`, `about-values/*.jpg`: free stock photos from Pexels
+- `projects/zanzibar-rovers.jpg`, `arise-creative.jpg`, `yam-enterprises.jpg`, `hisense-*.jpg`: enlarged from presentation slides
+- `sections/cta-whats-next.webp`, `sections/why-zarin-background.webp`: from presentation slides
 
-```bash
-php artisan db:seed --force
-```
+`sections/services-hero.webp`, `sections/zanzibar-doorway.webp` and `team/about-team.webp` are the Pexels photos named
+in the supplied design (Edmond Dantès, photo 37087439, and Tima Miroshnichenko).
 
-Seeders use `updateOrCreate` by slug, so they are safe to re-run. Set `is_published` to `false`
-to hide a project, and `is_featured` to control what appears on the home page.
+## Styles
 
-### Images
+- `resources/css/styles.css`: the supplied stylesheet, reduced to the rules the site uses
+- `resources/css/website-overrides.css`: brand fonts, light and dark themes, and the sections `styles.css` does not
+  cover. It stands in for the design's own `website-overrides.css`, which was not supplied.
 
-The portfolio images in `public/images` were cropped from the deck slides, so they are fairly
-small. For the sharpest result, replace them with the original high-resolution exports using
-the same file names. Gallery rows adapt automatically to each image's aspect ratio.
-
-The logo is an SVG recreation in `resources/views/components/logo-mark.blade.php` (mark) and
-`logo.blade.php` (mark + wordmark). If you have the official vector logo, paste its paths into
-`logo-mark.blade.php`, and regenerate `public/favicon.svg`, `favicon.ico` and `apple-touch-icon.png`.
-
-## Project structure
-
-```
-app/Http/Controllers/     Page, Service, Work, Contact and Sitemap controllers
-app/Models/               Service, WorkCategory, Project, Inquiry
-app/Mail/NewInquiry.php   Notification email for new enquiries
-config/zarin.php          Company details, contact form topics
-resources/css/app.css     Tailwind theme: brand colours, fonts, components
-resources/js/app.js       Header, mobile menu, scroll reveal, gallery lightbox
-resources/views/
-  components/layouts/     Main layout (SEO + Open Graph tags)
-  components/site/        Header, footer, page hero, statement, CTA, decorations
-  components/work/        Portfolio showcase rows, category sections, project cards
-  pages/ services/ work/  Page templates
-vite.config.js            Brand fonts (DM Sans, Montserrat, Source Serif 4, Cormorant Garamond),
-                          downloaded at build time and self-hosted
-```
+Fonts (Space Grotesk and DM Sans) are downloaded at build time and self-hosted.
 
 ## Deployment
 

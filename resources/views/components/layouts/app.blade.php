@@ -1,66 +1,52 @@
 @props([
     'title' => null,
     'description' => null,
-    'image' => null,
-    'type' => 'website',
+    'page' => null,
+    'active' => null,
 ])
 
 @php
-    $siteName = config('zarin.name');
-    $pageTitle = $title ? $title.' | '.$siteName : $siteName.' | '.config('zarin.tagline');
+    $pageTitle = $title ? $title.' | '.config('zarin.name') : config('zarin.name').' | '.config('zarin.tagline');
     $metaDescription = $description ?: config('zarin.description');
-    $canonical = url()->current();
-    $ogImage = $image ?: asset('images/og-image.jpg');
 @endphp
 
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<!doctype html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script>
-        // Enables scroll-reveal styles; falls back to plain content if scripts fail to load.
-        document.documentElement.classList.add('js');
-        setTimeout(function () { if (!window.__zarinReady) document.documentElement.classList.remove('js'); }, 3000);
-    </script>
-
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
-    <link rel="canonical" href="{{ $canonical }}">
-    <meta name="theme-color" content="#061b34">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta name="theme-color" content="#FFFFFF">
 
-    <meta property="og:type" content="{{ $type }}">
-    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config('zarin.name') }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $metaDescription }}">
-    <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $pageTitle }}">
-    <meta name="twitter:description" content="{{ $metaDescription }}">
-    <meta name="twitter:image" content="{{ $ogImage }}">
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
+    <script>
+        // Apply a returning visitor's theme before the page paints. New visitors start in light mode.
+        try { if (localStorage.getItem('zarin-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
+    </script>
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{ $head ?? '' }}
 </head>
-<body class="min-h-screen bg-white">
-    <a href="#main" class="sr-only z-[100] rounded-full bg-brand-blue px-5 py-3 font-display text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
-        Skip to content
-    </a>
-
-    <x-site.header />
-
+<body @class(["page-{$page}" => $page])>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <x-site.header :active="$active ?? $page" />
     <main id="main">
         {{ $slot }}
     </main>
-
     <x-site.footer />
-    <x-site.lightbox />
 </body>
 </html>

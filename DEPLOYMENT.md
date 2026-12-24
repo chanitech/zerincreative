@@ -95,7 +95,7 @@ Open **MySQL® Database Wizard**:
 
 ### 5. Create the email account for the contact form (cPanel)
 
-Open **Email Accounts → Create** and create e.g. `hello@yourdomain.com`.
+Open **Email Accounts → Create** and create e.g. `info@yourdomain.com`.
 Click **Connect Devices** next to it and note the *outgoing server* (usually `mail.yourdomain.com`, port `465`).
 
 ### 6. Download the `production` branch into cPanel
@@ -125,8 +125,6 @@ cPanel downloads a repository's *default* branch, so make `production` the defau
    - `APP_URL`: `https://yourdomain.com`
    - `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`: from step 4
    - `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`: from step 5
-   - `ZARIN_EMAIL`, plus optionally `ZARIN_PHONE`, `ZARIN_WHATSAPP`, `ZARIN_LOCATION` and the social
-     links. These are shown on the website; leave a value empty to hide it.
    - `DEPLOY_LINK_PUBLIC_HTML`: see step 8.
 
    Leave `APP_KEY` empty; it's filled in automatically. Click **Save Changes**.
@@ -156,7 +154,8 @@ cPanel downloads a repository's *default* branch, so make `production` the defau
 ### 11. Check the website
 
 Open `https://yourdomain.com` and click through every page. Then send a test message from the
-**Contact** page and check that it arrives in the inbox from `ZARIN_INBOX_EMAIL` (or `ZARIN_EMAIL`).
+**Contact** page and check that it arrives at
+`info@zarincreative.co.tz` (or at `ZARIN_INBOX_EMAIL`, if you set one in `.env`).
 
 No cron job or queue worker is needed.
 

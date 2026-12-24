@@ -14,9 +14,8 @@
 @if ($inquiry->company)
 | **Company** | {{ $inquiry->company }} |
 @endif
-@if ($inquiry->topicLabel())
-| **Interested in** | {{ $inquiry->topicLabel() }} |
-@endif
+| **Service** | {{ $inquiry->topic }} |
+| **Budget** | {{ $inquiry->budget ?? 'Prefer to discuss' }} |
 | **Received** | {{ $inquiry->created_at?->format('j M Y, H:i') }} |
 </x-mail::table>
 

@@ -13,7 +13,9 @@ class Inquiry extends Model
         'phone',
         'company',
         'topic',
+        'budget',
         'message',
+        'consented_at',
         'ip_address',
         'user_agent',
     ];
@@ -21,12 +23,8 @@ class Inquiry extends Model
     protected function casts(): array
     {
         return [
+            'consented_at' => 'datetime',
             'read_at' => 'datetime',
         ];
-    }
-
-    public function topicLabel(): ?string
-    {
-        return $this->topic ? config('zarin.enquiry_topics.'.$this->topic, $this->topic) : null;
     }
 }

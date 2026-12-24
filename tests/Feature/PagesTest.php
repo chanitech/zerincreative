@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -25,11 +26,13 @@ class PagesTest extends TestCase
     public static function pages(): array
     {
         return [
-            'home' => ['/', 'Zarin Creative'],
-            'about' => ['/about', 'About Our Work'],
-            'services' => ['/services', 'Business Consulting and Marketing Management'],
-            'work' => ['/work', 'Selected Work'],
-            'contact' => ['/contact', 'Start a project'],
+            'home' => ['/', 'that move businesses forward.'],
+            'services' => ['/services', 'Meaningful business solutions.'],
+            'work' => ['/work', 'Work that speaks.'],
+            'products' => ['/products', 'Integrated School Management'],
+            'about' => ['/about', 'Mundhir Nassor Al-Bajoun'],
+            'contact' => ['/contact', 'Tell us about your project'],
+            'privacy' => ['/privacy', 'Privacy Notice'],
         ];
     }
 
@@ -39,97 +42,90 @@ class PagesTest extends TestCase
         $this->get($uri)
             ->assertOk()
             ->assertSee($expected)
-            ->assertSee('In collaboration with', false);
+            ->assertSee('mailto:info@zarincreative.co.tz', false)
+            ->assertSee('Zanzibar, Tanzania');
     }
 
-    public function test_home_page_shows_services_and_featured_work(): void
+    public function test_home_page_links_each_capability_to_its_service(): void
     {
-        $this->get('/')
-            ->assertOk()
-            ->assertSeeInOrder(['Strategy', 'Design', 'Content', 'Digital'])
-            ->assertSee('Brand Identity &amp; Graphic Design', false)
-            ->assertSee('Social Media &amp; Campaign Design', false)
-            ->assertSee('Zanzibar Rovers Tours &amp; Safaris', false)
-            ->assertSee('FIFA World Cup 2026 Campaign')
-            ->assertSee('A great product deserves a great brand');
+        $response = $this->get('/')->assertOk();
+
+        foreach (['strategy', 'design', 'content', 'digital'] as $slug) {
+            $response->assertSee(route('services').'#'.$slug, false);
+        }
     }
 
-    public function test_work_index_can_be_filtered_by_category(): void
+    public function test_home_page_project_links_point_at_real_projects(): void
     {
-        $this->get('/work?category=social-media')
-            ->assertOk()
-            ->assertSee('Hisense Azikiwe Flagship')
-            ->assertDontSee('YAM Enterprises');
+        $html = $this->get('/')->getContent();
+        preg_match_all('~'.preg_quote(route('work'), '~').'#([\w-]+)~', $html, $matches);
+
+        $this->assertCount(3, $matches[1]);
+        $this->assertSame(3, Project::whereIn('slug', $matches[1])->count());
     }
 
-    public function test_unknown_category_filter_shows_all_work(): void
+    public function test_services_page_lists_every_service_and_links_to_the_form(): void
     {
-        $this->get('/work?category=does-not-exist')
-            ->assertOk()
-            ->assertSee('Hisense Azikiwe Flagship')
-            ->assertSee('YAM Enterprises');
+        $response = $this->get('/services')
+            ->assertSee('Think · Plan · Position')
+            ->assertSee(route('contact', ['service' => 'UI/UX design']), false);
+
+        foreach (Service::pluck('offerings')->flatten() as $offering) {
+            $response->assertSee($offering);
+        }
     }
 
-    public function test_project_page_shows_details_gallery_and_navigation(): void
+    public function test_work_page_shows_published_projects(): void
     {
-        $project = Project::where('slug', 'arise-creative')->firstOrFail();
+        Project::where('slug', 'misukosuko')->update(['is_published' => false]);
 
-        $this->get(route('work.show', $project))
-            ->assertOk()
-            ->assertSee('Arise Creative')
-            ->assertSee('Brand Identity &amp; Guidelines Design', false)
-            ->assertSee('12-page brand guidelines')
-            ->assertSee('images/work/arise-creative/logo-variations.webp')
-            ->assertSee('Previous project')
-            ->assertSee('Next project')
-            ->assertSee('Related projects');
+        $this->get('/work')
+            ->assertSeeInOrder(['Arise Creative', 'YAM Enterprises', 'KAYA Wellness Foundation', 'ShulePRO'])
+            ->assertDontSee('Misukosuko');
     }
 
-    public function test_unknown_project_returns_branded_404(): void
+    public function test_projects_without_an_image_get_a_title_card(): void
     {
-        $this->get('/work/not-a-real-project')
-            ->assertNotFound()
-            ->assertSee('This page went unnoticed');
+        Project::query()->update(['is_published' => false]);
+        Project::where('slug', 'arise-creative')->update(['is_published' => true]);
+        $this->get('/work')->assertSee('assets/images/projects/arise-creative.jpg', false)->assertDontSee('title-card', false);
+
+        Project::where('slug', 'arise-creative')->update(['cover_image' => 'not-supplied-yet.jpg']);
+        $this->get('/work')->assertSee('title-card', false)->assertDontSee('not-supplied-yet.jpg', false);
     }
 
-    public function test_unpublished_project_is_hidden(): void
+    public function test_old_project_links_redirect_to_the_work_page(): void
     {
-        $project = Project::where('slug', 'yam-enterprises')->firstOrFail();
-        $project->update(['is_published' => false]);
+        $this->get('/work/arise-creative')->assertMovedPermanently()->assertRedirect(route('work').'#arise-creative');
 
-        $this->get(route('work.show', $project))->assertNotFound();
-        $this->get('/work')->assertDontSee('YAM Enterprises');
+        Project::where('slug', 'arise-creative')->update(['is_published' => false]);
+        $this->get('/work/arise-creative')->assertNotFound();
     }
 
-    public function test_sitemap_lists_pages_and_published_projects(): void
+    public function test_unknown_pages_return_the_branded_404(): void
     {
-        $this->get('/sitemap.xml')
-            ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml')
-            ->assertSee(route('home'), false)
-            ->assertSee(route('contact'), false)
-            ->assertSee(route('work.show', 'zanzibar-rovers-tours-and-safaris'), false);
+        $this->get('/work/not-a-real-project')->assertNotFound()->assertSee('unnoticed.');
     }
 
-    public function test_robots_txt_points_to_sitemap(): void
+    public function test_sitemap_and_robots(): void
     {
-        $this->get('/robots.txt')
-            ->assertOk()
-            ->assertSee('Sitemap: '.route('sitemap'), false);
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml');
+
+        foreach (['home', 'services', 'work', 'products', 'about', 'contact'] as $name) {
+            $sitemap->assertSee('<loc>'.route($name).'</loc>', false);
+        }
+
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: '.route('sitemap'), false);
     }
 
-    public function test_contact_details_are_shown_when_configured(): void
+    public function test_every_local_image_on_the_site_exists(): void
     {
-        config([
-            'zarin.contact.email' => 'studio@example.test',
-            'zarin.contact.phone' => '+255 700 000 000',
-            'zarin.social' => ['instagram' => 'https://instagram.com/example'],
-        ]);
+        foreach (array_column(self::pages(), 0) as $uri) {
+            preg_match_all('~<img[^>]+src="([^"]+)"~', $this->get($uri)->getContent(), $matches);
 
-        $this->get('/contact')
-            ->assertOk()
-            ->assertSee('mailto:studio@example.test', false)
-            ->assertSee('tel:+255700000000', false)
-            ->assertSee('https://instagram.com/example', false);
+            foreach (array_unique($matches[1]) as $src) {
+                $this->assertFileExists(public_path(ltrim(parse_url($src, PHP_URL_PATH), '/')), "{$src} on {$uri}");
+            }
+        }
     }
 }

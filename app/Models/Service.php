@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Service extends Model
@@ -12,8 +13,8 @@ class Service extends Model
         'name',
         'slug',
         'tagline',
+        'intro',
         'summary',
-        'accent',
         'icon',
         'offerings',
         'sort_order',
@@ -30,5 +31,13 @@ class Service extends Model
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * "Think, Plan & Position" as shown on the services page: "Think · Plan · Position".
+     */
+    protected function tag(): Attribute
+    {
+        return Attribute::get(fn (): string => str_replace([', ', ' & '], ' · ', $this->tagline));
     }
 }
