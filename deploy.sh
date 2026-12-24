@@ -86,6 +86,10 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/n
     git update-index --skip-worktree public/.htaccess 2>/dev/null || true
 fi
 
+# Caches from an earlier version can name packages this one does not include,
+# which would stop every artisan command below. Laravel rebuilds them.
+rm -f bootstrap/cache/*.php
+
 # --- Main domain: point public_html at the site (opt-in) -----------------------
 if [ "$(env_value DEPLOY_LINK_PUBLIC_HTML | tr '[:upper:]' '[:lower:]')" = "true" ]; then
     TARGET="$HOME/public_html"

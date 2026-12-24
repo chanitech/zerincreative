@@ -161,6 +161,23 @@ No cron job or queue worker is needed.
 
 ---
 
+## Moving an existing installation to `production`
+
+Use this once if cPanel already runs the site from another branch, such as `claude/wizardly-goldberg-742kn7`.
+Your `.env` and database are kept.
+
+1. Merge the pull request into `main` and wait until `production` exists (step 1 above).
+2. **Back up the database:** in **phpMyAdmin**, select the site's database, then **Export → Export**.
+   (If `.env` says `DB_CONNECTION=sqlite`, download `database/database.sqlite` in File Manager instead.)
+3. In **Git™ Version Control → Manage → Basic Information**, set **Checked-Out Branch** to `production` and
+   click **Update**. If `production` isn't listed, click **Update from Remote** on the *Pull or Deploy* tab
+   first, then come back. The site can look broken until the next step is done.
+4. On the **Pull or Deploy** tab, click **Deploy HEAD Commit**.
+5. In File Manager, open `storage/logs/deploy.log` in the site's folder. The last line should say
+   **"Deployment finished."**
+
+From then on, follow *Updating the website* below.
+
 ## Updating the website
 
 1. Merge the change into `main` on GitHub. Wait until the **Actions** run shows a green tick for
