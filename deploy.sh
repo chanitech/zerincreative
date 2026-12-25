@@ -19,7 +19,14 @@ cd "$(dirname "$0")"
 APP_DIR="$(pwd -P)"
 
 mkdir -p storage/logs
-exec > >(tee -a storage/logs/deploy.log) 2>&1
+# Only a real terminal gets a live copy of the log. The copy needs /dev/fd, which
+# some cPanel accounts lack, and an output that stays open until the end, which
+# cPanel does not guarantee. Without either, this script would stop right here.
+if [ -t 1 ]; then
+    exec > >(tee -a storage/logs/deploy.log) 2>&1
+else
+    exec >> storage/logs/deploy.log 2>&1
+fi
 printf '\n========== Deployment started %s ==========\n' "$(date '+%Y-%m-%d %H:%M:%S')"
 
 say() { printf '\n==> %s\n' "$1"; }
