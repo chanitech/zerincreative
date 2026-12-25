@@ -469,12 +469,16 @@ button {
     color: var(--muted) !important;
 }
 
-/* ShulePRO keeps its own navy, gold and white identity. */
-.product-symbol {
-    background: var(--navy);
+/* ShulePRO keeps its own navy, gold and white identity, so its logo always sits on white. */
+.product-logo-mark {
     flex: none;
-    color: var(--gold);
-    font-family: var(--font-display);
+    width: 64px;
+    height: 64px;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    object-fit: contain;
 }
 
 .product-brand small {
@@ -500,33 +504,7 @@ button {
     width: 100%;
     height: auto;
     border-radius: 8px;
-}
-
-/* The drawing represents a light app window in both themes. */
-.dashboard-window {
-    width: 92%;
-    background: #fff;
-    transform: none;
-}
-
-.dash-main h4 {
-    font-size: 15px;
-    color: var(--navy);
-}
-
-.dash-body aside b,
-.dash-chart span {
-    color: var(--gold);
-}
-
-.dash-chart span:nth-child(even) {
-    background: var(--gold);
-}
-
-.window-top span,
-.dash-main small {
-    font-size: 9px;
-    color: #596579;
+    box-shadow: 0 18px 45px rgba(7, 26, 51, 0.16);
 }
 
 /* ------------------------------------------------------------ Testimonials */
@@ -1074,13 +1052,12 @@ button {
 
 .network-core img {
     display: block;
-    height: 56px;
-}
-
-.network-core .product-symbol {
-    width: 56px;
-    height: 56px;
-    font-size: 30px;
+    width: 132px;
+    height: auto;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
 }
 
 .network-caption {
