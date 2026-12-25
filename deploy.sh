@@ -31,7 +31,8 @@ printf '\n========== Deployment started %s ==========\n' "$(date '+%Y-%m-%d %H:%
 
 say() { printf '\n==> %s\n' "$1"; }
 fail() { printf '\nERROR: %s\n' "$1"; exit 1; }
-env_value() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'" || true; }
+# Reads one setting, ignoring quotes, stray spaces and Windows line endings.
+env_value() { sed -n "s/^[[:space:]]*$1[[:space:]]*=//p" .env | tail -1 | tr -d "\"'\r" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
 
 # --- Settings file -------------------------------------------------------------
 if [ ! -f .env ]; then

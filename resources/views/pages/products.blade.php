@@ -85,7 +85,7 @@
                 </div>
             </div>
             <div class="module-network">
-                <span class="network-core"><x-photo src="products/shulepro/logo.webp" alt=""><span class="product-symbol" aria-hidden="true">S</span></x-photo></span>
+                <span class="network-core"><img src="{{ asset('assets/images/products/shulepro/logo.webp') }}" alt="ShulePRO" width="480" height="436" loading="lazy"></span>
                 <span class="network-caption">ONE CONNECTED SCHOOL ENVIRONMENT</span>
             </div>
             <div class="module-grid">

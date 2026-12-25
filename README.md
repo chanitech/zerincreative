@@ -52,15 +52,19 @@ file and keep its name.
 **Not supplied yet.** The site shows a branded placeholder until these files are added under `public/assets/images/`:
 
 - `team/founder-portrait.webp`
-- `products/shulepro/dashboard.webp`, `products/shulepro/logo.webp`
-- `projects/dr-nassor-hamad.jpg`, `projects/misukosuko.jpg`, `projects/kaya-wellness-foundation.jpg`, `projects/shulepro.webp`
+- `projects/dr-nassor-hamad.jpg`, `projects/misukosuko.jpg`, `projects/kaya-wellness-foundation.jpg`
 
 **Stand-ins to replace with the originals:**
 
-- `capabilities/*.jpg`, `sections/home-hero.webp`, `about-values/*.jpg`: free stock photos from Pexels
-- `projects/zanzibar-rovers.jpg`, `arise-creative.jpg`, `yam-enterprises.jpg`, `hisense-*.jpg`: enlarged from presentation slides
+- `sections/home-hero.webp`, `about-values/*.jpg`: free stock photos from Pexels
+- `projects/zanzibar-rovers.jpg`, `arise-creative.jpg`, `yam-enterprises.jpg`, `hisense-azikiwe.jpg`, `hisense-content-series.jpg`,
+  `hisense-tanzania.jpg`: enlarged from presentation slides
+- `projects/hisense-fifa-world-cup.jpg`: enlarged from the supplied 320 x 169 image
 - `sections/cta-whats-next.webp`, `sections/why-zarin-background.webp`: from presentation slides
 
+**Photo sources.** `capabilities/*.jpg` are the full-size originals of the photos ZARIN Creative supplied as small
+crops, from Unsplash (`images.unsplash.com/photo-…`): strategy `1552664730-d307ca884978`, design
+`1545235617-9465d2a55698`, content `1492619375914-88005aa9e8fb`, digital `1519389950473-47ba0277781c`.
 `sections/services-hero.webp`, `sections/zanzibar-doorway.webp` and `team/about-team.webp` are the Pexels photos named
 in the supplied design (Edmond Dantès, photo 37087439, and Tima Miroshnichenko).
 
