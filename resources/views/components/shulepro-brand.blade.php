@@ -1,4 +1,4 @@
 <div {{ $attributes->class('product-brand') }}>
-    <x-photo src="products/shulepro/logo.webp" alt="ShulePRO" class="product-logo-mark"><div class="product-symbol" aria-hidden="true">S</div></x-photo>
+    <img class="product-logo-mark" src="{{ asset('assets/images/products/shulepro/logo-mark.webp') }}" alt="" width="480" height="342">
     <div><strong>ShulePRO</strong><small>Integrated School Management &amp; Performance Platform</small></div>
 </div>

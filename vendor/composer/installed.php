@@ -3,7 +3,7 @@
         'name' => 'chanitech/zarin-creative',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd7b3bf62985456afa30dae1d8c4cdae35e08a9cb',
+        'reference' => 'eecf717897458844f9ef4e72990816976432d90e',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'chanitech/zarin-creative' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd7b3bf62985456afa30dae1d8c4cdae35e08a9cb',
+            'reference' => 'eecf717897458844f9ef4e72990816976432d90e',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
